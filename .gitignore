@@ -1,0 +1,24 @@
+# Google Apps Script
+# トークン・認証情報はScriptPropertiesに保存されるため
+# コード上には含まれませんが、念のため除外設定を記載します
+
+# ローカル環境設定
+.env
+.env.local
+*.env
+
+# clasp（GAS CLIツール）の設定ファイル
+# アカウント情報が含まれる場合があるため除外
+.clasprc.json
+
+# claspプロジェクト設定（プロジェクトIDが含まれる）
+# 公開する場合は .clasp.json からスクリプトIDを削除してください
+.clasp.json
+
+# OS・エディタ生成ファイル
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
