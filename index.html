@@ -17,18 +17,28 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;backgrou
 .tab.active{color:#1d9bf0;border-bottom-color:#1d9bf0}
 .tab:hover:not(.active){color:#e7e9ea}
 .panel{display:none}.panel.active{display:block}
-.card{background:#16181c;border:1px solid #2f3336;border-radius:12px;padding:20px;margin-bottom:16px}
-.card-title{font-size:13px;font-weight:600;color:#71767b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
-.card-subtitle{font-size:13px;font-weight:600;color:#71767b;text-transform:uppercase;letter-spacing:.06em;margin:16px 0 10px}
-.field{margin-bottom:14px}
-.field label{display:block;font-size:13px;color:#71767b;margin-bottom:6px}
+.card{background:#16181c;border:1px solid #2f3336;border-radius:12px;padding:26px;margin-bottom:28px}
+.card-title{font-size:13px;font-weight:700;color:#e7e9ea;text-transform:uppercase;letter-spacing:.08em;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid #2f3336}
+.card-subtitle{font-size:12px;font-weight:700;color:#8b98a5;text-transform:uppercase;letter-spacing:.06em;margin:32px 0 10px;padding-top:20px;border-top:1px dashed #2f3336}
+.card-subtitle:first-child{margin-top:0;padding-top:0;border-top:none}
+.field{margin-bottom:26px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:13px;font-weight:600;color:#aab8c2;margin-bottom:8px}
+.field label.required::after{content:" *";color:#f4212e;font-weight:700}
+.required-mark{color:#f4212e;font-weight:700}
 .field input,.field textarea,.field select{width:100%;padding:10px 12px;background:#000;border:1px solid #2f3336;border-radius:8px;color:#e7e9ea;font-size:14px;transition:border-color .15s}
 .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:#1d9bf0}
 .field textarea{resize:vertical;min-height:80px;line-height:1.6;font-family:inherit}
 .field input[type=password]{font-family:monospace;letter-spacing:.08em}
-.field-note{font-size:12px;color:#71767b;margin-top:4px;line-height:1.5}
+.field-note{font-size:12px;font-weight:400;color:#71767b;margin-top:6px;line-height:1.5}
 .field-note.warn{color:#ffd400}
-.row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+summary.card-title{cursor:pointer;display:flex;align-items:center;justify-content:space-between;list-style:none}
+summary.card-title::-webkit-details-marker{display:none}
+summary.card-title .chevron{color:#71767b;font-size:12px;transition:transform .15s;text-transform:none;letter-spacing:0;font-weight:400}
+details[open] > summary.card-title .chevron{transform:rotate(90deg)}
+details[open] > summary.card-title{margin-bottom:16px}
+details:not([open]) > summary.card-title{margin-bottom:0;border-bottom:none}
+.row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .row .field{flex:1;min-width:200px}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:20px;border:1px solid #2f3336;background:transparent;font-size:14px;font-weight:600;color:#e7e9ea;cursor:pointer;transition:all .15s}
 .btn:hover{background:#2f3336}
@@ -42,7 +52,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;backgrou
 .btn.sm{padding:6px 14px;font-size:13px}
 .btn-row{display:flex;gap:10px;margin-top:4px}
 .btn-row.end{justify-content:flex-end}
-.alert{padding:12px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;line-height:1.5}
+.alert{padding:14px 16px;border-radius:8px;font-size:13px;margin-bottom:22px;line-height:1.6}
 .alert.info{background:rgba(29,155,240,.1);border:1px solid rgba(29,155,240,.3);color:#1d9bf0}
 .alert.success{background:rgba(0,186,124,.1);border:1px solid rgba(0,186,124,.3);color:#00ba7c}
 .alert.error{background:rgba(244,33,46,.1);border:1px solid rgba(244,33,46,.3);color:#f4212e}
@@ -76,7 +86,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;backgrou
 .dynamic-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .dynamic-row input{flex:1;padding:10px 12px;background:#000;border:1px solid #2f3336;border-radius:8px;color:#e7e9ea;font-size:14px;transition:border-color .15s}
 .dynamic-row input:focus{outline:none;border-color:#1d9bf0}
-.dynamic-row input.short{max-width:200px}
+.dynamic-row input.kw-weight{flex:none;width:3.5em;text-align:center;padding:8px 6px}
+.keyword-row{display:grid;grid-template-columns:1fr 3.5em 46px 64px}
+.keyword-row .kw-preview{text-align:center}
+.keyword-row .btn{width:100%;justify-content:center;padding-left:6px;padding-right:6px}
 .log-box{background:#000;border:1px solid #2f3336;border-radius:8px;padding:10px 12px;font-family:monospace;font-size:12px;color:#71767b;max-height:160px;overflow-y:auto;line-height:1.8;margin-top:12px}
 .divider{height:1px;background:#2f3336;margin:16px 0}
 .empty{text-align:center;padding:40px;color:#71767b;font-size:14px}
@@ -91,9 +104,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;backgrou
 .modal-title{font-size:18px;font-weight:700}
 .auto-check-box{background:#000;border:1px solid #2f3336;border-radius:8px;padding:14px;margin-bottom:16px}
 .auto-check-title{font-size:13px;font-weight:600;margin-bottom:10px}
-.checkbox-row{display:flex;gap:20px;margin-bottom:8px;flex-wrap:wrap}
+.checkbox-row{display:flex;gap:20px;margin-bottom:14px;row-gap:14px;flex-wrap:wrap}
 .checkbox-row label{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
 .checkbox-row input[type=checkbox]{width:16px;height:16px;accent-color:#1d9bf0}
+.checkbox-row input[type=radio]{width:16px;height:16px;flex:none;accent-color:#1d9bf0}
 input[type=datetime-local]{color-scheme:dark}
 select option{background:#16181c}
 </style>
@@ -159,33 +173,46 @@ select option{background:#16181c}
 
   <!-- 新規作成 -->
   <div id="panel-create" class="panel">
+    <div class="alert info" id="create-edit-alert" style="display:none">ジョブを編集中です。「ジョブを更新」を押すと内容が上書きされます。 <a href="#" id="btn-cancel-edit" style="color:#1d9bf0">編集をキャンセル</a></div>
+    <div class="field-note" style="margin-bottom:16px"><span class="required-mark">*</span> は必須項目です</div>
     <div class="card">
       <div class="card-title">抽選対象ポスト</div>
       <div class="field">
-        <label>ポストURL（メインの応募ポスト）</label>
-        <input type="text" id="job-postUrl" placeholder="https://x.com/xxx/status/1234567890">
+        <label>ジョブタイトル（任意）</label>
+        <input type="text" id="job-title" placeholder="例: 8月プレゼント企画" maxlength="50">
+        <div class="field-note">未入力の場合はポストURLがジョブ一覧に表示されます。（最大50文字）</div>
+      </div>
+      <div class="field">
+        <label class="required">ポストURL（メインの応募ポスト）</label>
+        <input type="text" id="job-postUrl" placeholder="https://x.com/xxx/status/1234567890" maxlength="300">
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">参加条件</div>
+      <div class="card-title">参加条件 <span class="required-mark">*</span></div>
       <div class="alert info">少なくとも1つは選択してください。複数選択の場合はすべての条件を満たしたユーザーのみ対象です。</div>
       <div class="checkbox-row">
         <label><input type="checkbox" id="job-requireLike" checked> いいね</label>
-        <label><input type="checkbox" id="job-requireRepostOrQuote" checked> リポスト or 引用</label>
       </div>
+      <div class="checkbox-row">
+        <label><input type="checkbox" id="job-requireRepostOrQuote" checked> リポスト or 引用</label>
+        <label><input type="checkbox" id="job-requireRepost"> リポスト</label>
+        <label><input type="checkbox" id="job-requireQuote"> 引用</label>
+      </div>
+      <div class="field-note">「リポスト or 引用」と「リポスト」「引用」は同時に選択できません。リポストと引用の両方を必須にしたい場合は「リポスト」「引用」を両方選択してください。</div>
       <div id="condition-error" class="field-note" style="display:none;color:#f4212e">少なくとも1つ選択してください</div>
       <div class="card-subtitle">フォロー確認アカウント（0〜5件）</div>
+      <div class="field-note" style="margin-bottom:10px">当選者がフォローしているか確認したいアカウントを追加します（任意）。</div>
       <div id="follow-accounts"></div>
-      <button class="btn sm" id="btn-add-follow" style="margin-top:8px">＋ アカウントを追加</button>
-      <div class="field-note warn" style="margin-top:8px">⚠️ 自動フォロー確認を使用する場合、フォロワー数・フォロー数によってAPI費用が大幅に増加します</div>
+      <button class="btn sm" id="btn-add-follow" style="margin-top:10px">＋ アカウントを追加</button>
+      <div class="field-note warn" style="margin-top:10px">⚠️ 自動フォロー確認を使用する場合、フォロワー数・フォロー数によってAPI費用が大幅に増加します</div>
     </div>
 
     <div class="card">
       <div class="card-title">抽選設定</div>
       <div class="row">
         <div class="field">
-          <label>当選人数</label>
+          <label class="required">当選人数</label>
           <select id="job-winnerCount">
             <option value="1">1名</option><option value="2">2名</option>
             <option value="3">3名</option><option value="5">5名</option>
@@ -193,8 +220,9 @@ select option{background:#16181c}
           </select>
         </div>
         <div class="field">
-          <label>抽選日時</label>
+          <label class="required">抽選日時</label>
           <input type="datetime-local" id="job-scheduleAt">
+          <div class="field-note">現在より後の日時を指定してください。</div>
         </div>
       </div>
     </div>
@@ -202,46 +230,87 @@ select option{background:#16181c}
     <div class="card">
       <div class="card-title">確率アップ設定（任意）</div>
       <div class="alert info">設定しない場合は全員均等な確率で抽選されます。</div>
+
       <div class="field">
-        <label>アナウンスポストURL</label>
-        <input type="text" id="job-announcePostUrl" placeholder="https://x.com/xxx/status/9876543210（任意）">
-        <div class="field-note">設定すると、このポスト以降の引用のみ確率アップ対象になります。</div>
+        <label>確率アップ基準</label>
+        <div class="checkbox-row" style="flex-direction:column;gap:10px">
+          <label><input type="radio" name="announceBaseMode" value="all" checked> 制限なし（応募ポストへの全引用・リプライが対象）</label>
+          <label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <input type="radio" name="announceBaseMode" value="custom">
+            <span>別のポスト以降:</span>
+            <input type="text" id="job-announcePostUrl" placeholder="https://x.com/xxx/status/..." maxlength="300" style="flex:1;min-width:220px;padding:6px 10px;background:#000;border:1px solid #2f3336;border-radius:8px;color:#e7e9ea;font-size:14px" disabled>
+          </label>
+        </div>
+        <div class="field-note" style="margin-top:6px">「別のポスト以降」を選ぶと、そのポストの投稿時刻より後の引用・リプライのみが確率アップ対象になります。</div>
       </div>
+
+      <div class="field">
+        <label>キーワードマッチ対象</label>
+        <div class="checkbox-row">
+          <label><input type="checkbox" id="job-kwTarget-quote" checked> 引用</label>
+          <label><input type="checkbox" id="job-kwTarget-reply"> リプライ <span style="color:#71767b;font-size:12px">（X API仕様により過去7日間のみ）</span></label>
+        </div>
+        <div id="kwTarget-error" class="field-note" style="display:none;color:#f4212e">キーワードを設定する場合は、マッチ対象（引用・リプライ）を1つ以上選択してください</div>
+      </div>
+
       <div class="field">
         <label>キーワード（最大5個）</label>
+        <div class="dynamic-row keyword-row" id="keyword-header" style="margin-bottom:2px;display:none">
+          <span style="font-size:12px;font-weight:600;color:#8b98a5;white-space:nowrap">キーワード文言</span>
+          <span style="text-align:center;font-size:12px;font-weight:600;color:#8b98a5;white-space:nowrap">票数</span>
+          <span></span>
+          <span></span>
+        </div>
         <div id="keyword-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px"></div>
         <button class="btn sm" id="btn-add-keyword">＋ キーワードを追加</button>
         <div class="field-note" style="margin-top:8px">
-          引用テキストに含まれるキーワードの数だけ+票。大文字・小文字は区別しません。<br>
-          例）「LisM」「NarrowCap17」を設定 → 両方含む引用は+2票、片方だけは+1票
+          設定したキーワードが対象テキストに1つでも含まれていれば、そのキーワード分のボーナス票が加算されます（同じキーワードが本文中に何度出てきても加算は1回だけです）。異なるキーワードを複数含む場合はそれぞれ加算されます。大文字・小文字は区別しません。
+        </div>
+      </div>
+
+      <div class="card-subtitle">リポスト＋引用ボーナス</div>
+      <div class="field">
+        <div class="checkbox-row">
+          <label><input type="checkbox" id="job-bothBonus-enabled"> リポストと引用の両方で確率アップ</label>
+        </div>
+        <div class="field-note" style="margin-top:4px">有効にすると、リポストと引用の両方を行ったユーザーの当選確率が上がります。</div>
+        <div id="field-bothBonus-weight" style="display:none;margin-top:8px;max-width:260px">
+          <label style="font-size:13px;color:#71767b;display:block;margin-bottom:6px">アップする票数</label>
+          <input type="number" id="job-weightBothBonus" value="1" min="1" max="10" step="1">
         </div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">発表設定（任意）</div>
-      <div class="field-note" style="margin-bottom:12px">未設定の場合は発表投稿を行いません。</div>
-      <div class="field">
-        <label>発表方法</label>
-        <select id="job-announceType">
-          <option value="">なし（手動で発表）</option>
-          <option value="reply">リプライ</option>
-          <option value="quote">引用</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>発表文テンプレート（<code style="font-size:12px;background:#000;padding:2px 6px;border-radius:4px">{winners}</code> が当選者メンションに置換されます）</label>
-        <textarea id="job-announceTemplate" placeholder="例: 当選者発表🎉 {winners} おめでとうございます！&#10;空欄の場合はデフォルト文面が使われます"></textarea>
-      </div>
+      <details id="announce-details">
+        <summary class="card-title">発表設定（任意） <span class="chevron">▸</span></summary>
+        <div class="field-note" style="margin-bottom:12px">未設定の場合は発表投稿を行いません。</div>
+        <div class="field">
+          <label>発表方法</label>
+          <select id="job-announceType">
+            <option value="">なし（手動で発表）</option>
+            <option value="reply">リプライ</option>
+            <option value="quote">引用</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>発表文テンプレート（<code style="font-size:12px;background:#000;padding:2px 6px;border-radius:4px">{winners}</code> が当選者メンションに置換されます）</label>
+          <textarea id="job-announceTemplate" placeholder="例: 当選者発表🎉 {winners} おめでとうございます！&#10;空欄の場合はデフォルト文面が使われます" maxlength="1000"></textarea>
+          <div class="field-note">最大1000文字（Xの投稿文字数上限は別途あります）</div>
+        </div>
+      </details>
     </div>
 
     <div class="card">
-      <div class="card-title">DM設定（任意）</div>
-      <div class="field-note" style="margin-bottom:12px">未設定の場合はDMを送信しません。</div>
-      <div class="field">
-        <label>DM文（全当選者に共通で送信されます）</label>
-        <textarea id="job-dmTemplate" placeholder="例: おめでとうございます！抽選に当選されました。&#10;賞品についてはこちらから連絡いたします。"></textarea>
-      </div>
+      <details id="dm-details">
+        <summary class="card-title">DM設定（任意） <span class="chevron">▸</span></summary>
+        <div class="field-note" style="margin-bottom:12px">未設定の場合はDMを送信しません。</div>
+        <div class="field">
+          <label>DM文（全当選者に共通で送信されます）</label>
+          <textarea id="job-dmTemplate" placeholder="例: おめでとうございます！抽選に当選されました。&#10;賞品についてはこちらから連絡いたします。" maxlength="1000"></textarea>
+          <div class="field-note">最大1000文字</div>
+        </div>
+      </details>
     </div>
 
     <div class="btn-row">
@@ -288,6 +357,7 @@ select option{background:#16181c}
 
 <script>
 var currentJobId = null;
+var editingJobId = null;
 var followAccountCount = 0;
 var keywordCount = 0;
 
@@ -310,6 +380,9 @@ $('.tab').on('click', function() {
   $('#panel-' + name).addClass('active');
   if (name === 'jobs') loadJobs();
   if (name === 'config') { loadConfig(); checkTrigger(); }
+  if (name === 'create' && !editingJobId) {
+    $('#btn-create-job').prop('disabled', false).text('ジョブを登録');
+  }
 });
 
 // 認証設定
@@ -376,16 +449,19 @@ function loadJobs() {
     var statusMap = { waiting:'待機中', running:'実行中', pending_follow_check:'フォロー確認待ち', done:'完了', error:'エラー' };
     $list.html(jobs.slice().reverse().map(function(job) {
       var postShort = (job.postUrl || '').replace('https://x.com','').replace('https://twitter.com','');
+      var titleText = job.title ? job.title : postShort;
       var scheduleStr = job.scheduleAt ? new Date(job.scheduleAt).toLocaleString('ja-JP') : '未設定';
       var logHtml = job.log && job.log.length ? '<div class="log-box">' + job.log.slice(-5).map(escHtml).join('<br>') + '</div>' : '';
       var driveHtml = job.logFileId ? '<a class="drive-link" href="https://drive.google.com/file/d/' + job.logFileId + '/view" target="_blank">📄 ログファイルを開く（Drive）</a>' : '';
       var pendingBtn = job.status === 'pending_follow_check' ? '<button class="btn sm primary" data-jobid="' + job.id + '">フォロー確認 →</button>' : '';
+      var editBtn = job.status === 'waiting' ? '<button class="btn sm" data-edit="' + job.id + '">編集</button>' : '';
       return [
         '<div class="job-card">',
-        '<div class="job-header"><div class="job-title">' + escHtml(postShort) + '</div>',
+        '<div class="job-header"><div class="job-title">' + escHtml(titleText) + '</div>',
         '<span class="badge ' + job.status + '">' + (statusMap[job.status] || job.status) + '</span></div>',
+        (job.title ? '<div class="job-meta">' + escHtml(postShort) + '</div>' : ''),
         '<div class="job-meta">抽選日時: ' + scheduleStr + ' ／ 当選: ' + job.winnerCount + '名</div>',
-        '<div class="job-actions">' + pendingBtn + '<button class="btn sm danger" data-delete="' + job.id + '">削除</button></div>',
+        '<div class="job-actions">' + pendingBtn + editBtn + '<button class="btn sm danger" data-delete="' + job.id + '">削除</button></div>',
         logHtml, driveHtml, '</div>'
       ].join('');
     }).join(''));
@@ -394,6 +470,7 @@ function loadJobs() {
 
 $('#btn-refresh-jobs').on('click', loadJobs);
 $(document).on('click', '[data-jobid]', function() { openFollowCheck($(this).data('jobid')); });
+$(document).on('click', '[data-edit]', function() { editJob($(this).data('edit')); });
 $(document).on('click', '[data-delete]', function() {
   var id = $(this).data('delete');
   if (!confirm('このジョブを削除しますか？')) return;
@@ -401,61 +478,174 @@ $(document).on('click', '[data-delete]', function() {
 });
 
 // フォロー確認アカウント
-$('#btn-add-follow').on('click', function() {
+function addFollowRow(value) {
   if (followAccountCount >= 5) return;
   followAccountCount++;
   var idx = followAccountCount;
   var $row = $('<div class="dynamic-row" id="follow-row-' + idx + '">');
-  $row.append('<input type="text" placeholder="@username（@なしで入力）" id="follow-acc-' + idx + '">');
+  var $input = $('<input type="text" placeholder="@username（@なしで入力）" maxlength="15" id="follow-acc-' + idx + '">');
+  if (value) $input.val(value);
+  $row.append($input);
   $row.append($('<button class="btn sm danger">削除</button>').on('click', function() {
     $row.remove(); followAccountCount--; $('#btn-add-follow').prop('disabled', false);
   }));
   $('#follow-accounts').append($row);
-  if (followAccountCount >= 5) $(this).prop('disabled', true);
-});
+  if (followAccountCount >= 5) $('#btn-add-follow').prop('disabled', true);
+}
+
+$('#btn-add-follow').on('click', function() { addFollowRow(); });
 
 function getFollowAccounts() {
   return $('#follow-accounts input').map(function() { return $(this).val().trim().replace('@',''); }).get().filter(Boolean);
 }
 
+// 両方ボーナスチェックボックス連動
+$('#job-bothBonus-enabled').on('change', function() {
+  $('#field-bothBonus-weight').toggle($(this).prop('checked'));
+});
+
+// 「リポスト or 引用」と個別の「リポスト」「引用」は排他
+$('#job-requireRepostOrQuote').on('change', function() {
+  if ($(this).prop('checked')) {
+    $('#job-requireRepost,#job-requireQuote').prop('checked', false);
+  }
+});
+$('#job-requireRepost,#job-requireQuote').on('change', function() {
+  if ($(this).prop('checked')) {
+    $('#job-requireRepostOrQuote').prop('checked', false);
+  }
+});
+
+// 確率アップ基準ラジオボタン連動
+$('input[name="announceBaseMode"]').on('change', function() {
+  var isCustom = $(this).val() === 'custom';
+  $('#job-announcePostUrl').prop('disabled', !isCustom);
+});
+
 // キーワード
-$('#btn-add-keyword').on('click', function() {
+function addKeywordRow(text, weight) {
   if (keywordCount >= 5) return;
   keywordCount++;
   var idx = keywordCount;
-  var $row = $('<div class="dynamic-row" id="keyword-row-' + idx + '">');
-  $row.append('<input type="text" class="short" placeholder="例: LisM" id="keyword-' + idx + '">');
+  var w = weight || 1;
+  var $row = $('<div class="dynamic-row keyword-row" id="keyword-row-' + idx + '" data-keyword-idx="' + idx + '">');
+  var $preview = $('<span class="kw-preview" style="font-size:13px;font-weight:600;color:#1d9bf0;white-space:nowrap">+' + w + '票</span>');
+  var $weight = $('<input type="number" class="kw-weight" id="keyword-weight-' + idx + '" value="' + w + '" min="1" max="10" step="1">');
+  $weight.on('input', function() { $preview.text('+' + (parseInt($(this).val()) || 1) + '票'); });
+  var $text = $('<input type="text" placeholder="例: LisM" maxlength="30" id="keyword-' + idx + '">');
+  if (text) $text.val(text);
+  $row.append($text);
+  $row.append($weight);
+  $row.append($preview);
   $row.append($('<button class="btn sm danger">削除</button>').on('click', function() {
     $row.remove(); keywordCount--; $('#btn-add-keyword').prop('disabled', false);
+    $('#keyword-header').toggle(keywordCount > 0);
   }));
   $('#keyword-list').append($row);
-  if (keywordCount >= 5) $(this).prop('disabled', true);
-});
+  if (keywordCount >= 5) $('#btn-add-keyword').prop('disabled', true);
+  $('#keyword-header').toggle(keywordCount > 0);
+}
+
+$('#btn-add-keyword').on('click', function() { addKeywordRow(); });
 
 function getKeywords() {
-  return $('#keyword-list input[type="text"]').map(function() { return $(this).val().trim(); }).get().filter(Boolean);
+  return $('#keyword-list [data-keyword-idx]').map(function() {
+    var idx = $(this).data('keyword-idx');
+    var text = $('#keyword-' + idx).val().trim();
+    var weight = parseInt($('#keyword-weight-' + idx).val(), 10) || 1;
+    return text ? { text: text, weight: weight } : null;
+  }).get().filter(Boolean);
+}
+
+function validateKeywordWeights() {
+  var error = null;
+  $('#keyword-list [data-keyword-idx]').each(function() {
+    if (error) return;
+    var idx = $(this).data('keyword-idx');
+    var text = $('#keyword-' + idx).val().trim();
+    if (!text) return;
+    var raw = $('#keyword-weight-' + idx).val().trim();
+    var weight = parseInt(raw, 10);
+    if (raw === '' || isNaN(weight) || String(weight) !== raw || weight < 1 || weight > 10) {
+      error = 'キーワード「' + text + '」のボーナス票数は1〜10の整数で入力してください';
+    }
+  });
+  return error;
 }
 
 // ジョブ作成
+function isValidPostUrl(url) {
+  return /^https?:\/\/(www\.)?(x\.com|twitter\.com)\/[A-Za-z0-9_]{1,15}\/status\/\d+/.test(url || '');
+}
+
+function submitButtonLabel() {
+  return editingJobId ? 'ジョブを更新' : 'ジョブを登録';
+}
+
 $('#btn-create-job').on('click', function() {
+  if ($(this).prop('disabled')) return;
+
   var postUrl    = $('#job-postUrl').val().trim();
   var scheduleAt = $('#job-scheduleAt').val();
   if (!postUrl)    { showResult('create-result', 'ポストURLを入力してください', 'error'); return; }
+  if (!isValidPostUrl(postUrl)) {
+    showResult('create-result', 'ポストURLの形式が正しくありません（例: https://x.com/xxx/status/1234567890）', 'error');
+    return;
+  }
   if (!scheduleAt) { showResult('create-result', '抽選日時を入力してください', 'error'); return; }
+  if (new Date(scheduleAt) <= new Date()) {
+    showResult('create-result', '抽選日時は現在より後の日時を指定してください', 'error');
+    return;
+  }
   var requireLike = $('#job-requireLike').prop('checked');
   var requireRepostOrQuote = $('#job-requireRepostOrQuote').prop('checked');
-  if (!requireLike && !requireRepostOrQuote) {
+  var requireRepost = $('#job-requireRepost').prop('checked');
+  var requireQuote = $('#job-requireQuote').prop('checked');
+  if (!requireLike && !requireRepostOrQuote && !requireRepost && !requireQuote) {
     $('#condition-error').show();
     showResult('create-result', '参加条件を1つ以上選択してください', 'error');
     return;
   }
   $('#condition-error').hide();
   var announceType = $('#job-announceType').val();
+  var announceBaseMode = $('input[name="announceBaseMode"]:checked').val() || 'all';
+  if (announceBaseMode === 'custom') {
+    var announcePostUrlVal = $('#job-announcePostUrl').val().trim();
+    if (!announcePostUrlVal) {
+      showResult('create-result', '確率アップ基準ポストURLを入力してください', 'error');
+      return;
+    }
+    if (!isValidPostUrl(announcePostUrlVal)) {
+      showResult('create-result', '確率アップ基準ポストURLの形式が正しくありません', 'error');
+      return;
+    }
+  }
+  var kwTargets = [];
+  if ($('#job-kwTarget-quote').prop('checked')) kwTargets.push('quote');
+  if ($('#job-kwTarget-reply').prop('checked')) kwTargets.push('reply');
+  var keywordsEntered = getKeywords();
+  if (keywordsEntered.length > 0 && kwTargets.length === 0) {
+    $('#kwTarget-error').show();
+    showResult('create-result', 'キーワードを設定する場合は、マッチ対象（引用・リプライ）を1つ以上選択してください', 'error');
+    return;
+  }
+  $('#kwTarget-error').hide();
+  var keywordWeightError = validateKeywordWeights();
+  if (keywordWeightError) {
+    showResult('create-result', keywordWeightError, 'error');
+    return;
+  }
   var job = {
+    title:                $('#job-title').val().trim(),
     postUrl:              postUrl,
-    announcePostUrl:      $('#job-announcePostUrl').val().trim(),
+    announcePostUrl:      announceBaseMode === 'custom' ? $('#job-announcePostUrl').val().trim() : '',
+    announceBaseMode:     announceBaseMode,
+    keywordTargets:       kwTargets,
+    weightBothBonus:      $('#job-bothBonus-enabled').prop('checked') ? (parseInt($('#job-weightBothBonus').val()) || 1) : 0,
     requireLike:          requireLike,
     requireRepostOrQuote: requireRepostOrQuote,
+    requireRepost:        requireRepost,
+    requireQuote:         requireQuote,
     keywords:             getKeywords(),
     followAccounts:       getFollowAccounts(),
     winnerCount:          parseInt($('#job-winnerCount').val()),
@@ -464,32 +654,140 @@ $('#btn-create-job').on('click', function() {
     announceTemplate:     $('#job-announceTemplate').val().trim(),
     dmTemplate:           $('#job-dmTemplate').val().trim(),
   };
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (res.ok) {
-        showResult('create-result', 'ジョブを登録しました（ID: ' + res.jobId + '）', 'success');
-        resetForm();
-        setTimeout(function() { $('.tab[data-tab="jobs"]').trigger('click'); }, 1500);
-      } else {
-        showResult('create-result', 'エラー: ' + res.error, 'error');
-      }
-    })
-    .withFailureHandler(function(e) { showResult('create-result', 'エラー: ' + e.message, 'error'); })
-    .createJob(job);
+  $('#btn-create-job').prop('disabled', true).text(editingJobId ? '更新中...' : '登録中...');
+
+  if (editingJobId) {
+    var jobIdToUpdate = editingJobId;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res.ok) {
+          showResult('create-result', 'ジョブを更新しました', 'success');
+          resetForm();
+          setTimeout(function() { $('.tab[data-tab="jobs"]').trigger('click'); }, 1000);
+        } else {
+          showResult('create-result', 'エラー: ' + res.error, 'error');
+          $('#btn-create-job').prop('disabled', false).text(submitButtonLabel());
+        }
+      })
+      .withFailureHandler(function(e) {
+        showResult('create-result', 'エラー: ' + e.message, 'error');
+        $('#btn-create-job').prop('disabled', false).text(submitButtonLabel());
+      })
+      .updateJobContent(jobIdToUpdate, job);
+  } else {
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res.ok) {
+          showResult('create-result', 'ジョブを登録しました（ID: ' + res.jobId + '）', 'success');
+          resetForm();
+          setTimeout(function() { $('.tab[data-tab="jobs"]').trigger('click'); }, 1500);
+        } else {
+          showResult('create-result', 'エラー: ' + res.error, 'error');
+          $('#btn-create-job').prop('disabled', false).text(submitButtonLabel());
+        }
+      })
+      .withFailureHandler(function(e) {
+        showResult('create-result', 'エラー: ' + e.message, 'error');
+        $('#btn-create-job').prop('disabled', false).text(submitButtonLabel());
+      })
+      .createJob(job);
+  }
 });
 
-$('#btn-reset-form').on('click', resetForm);
+$('#btn-reset-form').on('click', function() {
+  resetForm();
+  $('#btn-create-job').prop('disabled', false);
+});
+$('#btn-cancel-edit').on('click', function(e) {
+  e.preventDefault();
+  resetForm();
+  $('.tab[data-tab="jobs"]').trigger('click');
+});
 
 function resetForm() {
-  $('#job-postUrl,#job-announcePostUrl,#job-scheduleAt,#job-announceTemplate,#job-dmTemplate').val('');
+  $('#job-title,#job-postUrl,#job-announcePostUrl,#job-scheduleAt,#job-announceTemplate,#job-dmTemplate').val('');
   $('#job-requireLike,#job-requireRepostOrQuote').prop('checked', true);
+  $('#job-requireRepost,#job-requireQuote').prop('checked', false);
   $('#job-winnerCount').val('1');
   $('#job-announceType').val('');
+  $('input[name="announceBaseMode"][value="all"]').prop('checked', true);
+  $('#job-announcePostUrl').prop('disabled', true);
+  $('#job-kwTarget-quote').prop('checked', true);
+  $('#job-kwTarget-reply').prop('checked', false);
+  $('#job-bothBonus-enabled').prop('checked', false);
+  $('#field-bothBonus-weight').hide();
+  $('#job-weightBothBonus').val('1');
   $('#condition-error').hide();
+  $('#kwTarget-error').hide();
   $('#keyword-list,#follow-accounts').empty();
   keywordCount = 0; followAccountCount = 0;
+  $('#keyword-header').hide();
   $('#btn-add-keyword,#btn-add-follow').prop('disabled', false);
+  $('#announce-details,#dm-details').prop('open', false);
+  editingJobId = null;
+  $('#create-edit-alert').hide();
+  $('#btn-create-job').text('ジョブを登録');
+  $('.tab[data-tab="create"]').text('新規作成');
   showResult('create-result', '', '');
+}
+
+function toDatetimeLocalValue(isoString) {
+  var d = new Date(isoString);
+  var pad = function(n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+
+function editJob(jobId) {
+  google.script.run.withSuccessHandler(function(job) {
+    if (!job) return;
+    if (job.status !== 'waiting') {
+      alert('抽選未実行のジョブのみ編集できます');
+      return;
+    }
+    resetForm();
+    editingJobId = jobId;
+
+    $('#job-title').val(job.title || '');
+    $('#job-postUrl').val(job.postUrl || '');
+    $('#job-requireLike').prop('checked', !!job.requireLike);
+    $('#job-requireRepostOrQuote').prop('checked', !!job.requireRepostOrQuote);
+    $('#job-requireRepost').prop('checked', !!job.requireRepost);
+    $('#job-requireQuote').prop('checked', !!job.requireQuote);
+
+    (job.followAccounts || []).forEach(function(acc) { addFollowRow(acc); });
+
+    $('#job-winnerCount').val(String(job.winnerCount || 1));
+    if (job.scheduleAt) $('#job-scheduleAt').val(toDatetimeLocalValue(job.scheduleAt));
+
+    var baseMode = job.announceBaseMode || 'all';
+    $('input[name="announceBaseMode"][value="' + baseMode + '"]').prop('checked', true);
+    $('#job-announcePostUrl').val(job.announcePostUrl || '').prop('disabled', baseMode !== 'custom');
+
+    var kwTargets = job.keywordTargets || ['quote'];
+    $('#job-kwTarget-quote').prop('checked', kwTargets.indexOf('quote') !== -1);
+    $('#job-kwTarget-reply').prop('checked', kwTargets.indexOf('reply') !== -1);
+
+    (job.keywords || []).forEach(function(kw) {
+      addKeywordRow(kw.text != null ? kw.text : kw, kw.weight != null ? kw.weight : 1);
+    });
+
+    var bothEnabled = (job.weightBothBonus || 0) > 0;
+    $('#job-bothBonus-enabled').prop('checked', bothEnabled);
+    $('#field-bothBonus-weight').toggle(bothEnabled);
+    $('#job-weightBothBonus').val(job.weightBothBonus || 1);
+
+    $('#job-announceType').val(job.announceType || '');
+    $('#job-announceTemplate').val(job.announceTemplate || '');
+    $('#job-dmTemplate').val(job.dmTemplate || '');
+    $('#announce-details').prop('open', !!(job.announceType || job.announceTemplate));
+    $('#dm-details').prop('open', !!job.dmTemplate);
+
+    $('#btn-create-job').prop('disabled', false).text('ジョブを更新');
+    $('#create-edit-alert').show();
+    $('.tab[data-tab="create"]').text('ジョブ編集');
+
+    $('.tab[data-tab="create"]').trigger('click');
+  }).getJob(jobId);
 }
 
 // フォロー確認モーダル
@@ -635,6 +933,11 @@ $('#btn-close-modal').on('click', function() {
 // 初期化
 loadConfig();
 checkTrigger();
+
+var initialTab = new URLSearchParams(window.location.search).get('tab');
+if (initialTab === 'jobs') {
+  $('.tab[data-tab="jobs"]').trigger('click');
+}
 </script>
 </body>
 </html>

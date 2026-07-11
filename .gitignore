@@ -22,3 +22,5 @@ Thumbs.db
 *.swo
 .vscode/
 .idea/
+
+keys.md

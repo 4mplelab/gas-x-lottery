@@ -39,7 +39,18 @@ function saveJobs(jobs) {
   PROPS.setProperty('jobs', JSON.stringify(jobs));
 }
 
+function isValidPostUrl(url) {
+  return /^https?:\/\/(www\.)?(x\.com|twitter\.com)\/[A-Za-z0-9_]{1,15}\/status\/\d+/.test(url || '');
+}
+
 function createJob(job) {
+  if (!isValidPostUrl(job.postUrl)) {
+    return { ok: false, error: 'ポストURLの形式が正しくありません（例: https://x.com/xxx/status/1234567890）' };
+  }
+  if (job.announceBaseMode === 'custom' && !isValidPostUrl(job.announcePostUrl)) {
+    return { ok: false, error: '確率アップ基準ポストURLの形式が正しくありません' };
+  }
+
   var jobs = getJobs();
   job.id = 'job_' + Date.now();
   job.status = 'waiting';
@@ -71,6 +82,25 @@ function updateJob(jobId, updates) {
   var jobs = getJobs();
   var idx = jobs.findIndex(function(j) { return j.id === jobId; });
   if (idx === -1) return { ok: false, error: 'ジョブが見つかりません' };
+  jobs[idx] = Object.assign(jobs[idx], updates);
+  saveJobs(jobs);
+  return { ok: true };
+}
+
+function updateJobContent(jobId, updates) {
+  if (!isValidPostUrl(updates.postUrl)) {
+    return { ok: false, error: 'ポストURLの形式が正しくありません（例: https://x.com/xxx/status/1234567890）' };
+  }
+  if (updates.announceBaseMode === 'custom' && !isValidPostUrl(updates.announcePostUrl)) {
+    return { ok: false, error: '確率アップ基準ポストURLの形式が正しくありません' };
+  }
+
+  var jobs = getJobs();
+  var idx = jobs.findIndex(function(j) { return j.id === jobId; });
+  if (idx === -1) return { ok: false, error: 'ジョブが見つかりません' };
+  if (jobs[idx].status !== 'waiting') {
+    return { ok: false, error: 'このジョブは既に抽選が実行されているため編集できません' };
+  }
   jobs[idx] = Object.assign(jobs[idx], updates);
   saveJobs(jobs);
   return { ok: true };
@@ -167,38 +197,55 @@ function executeJob(jobId) {
   addLog(jobId, '━━━ 抽選処理を開始します ━━━');
   addLog(jobId, '対象ポストID: ' + postId);
 
-  // アナウンスポストのID（確率アップ条件の基準時刻）
-  var announcePostId = job.announcePostUrl ? extractPostId(job.announcePostUrl) : null;
+  // 確率アップ設定
+  var announceBaseMode = job.announceBaseMode || 'all';
+  var keywordTargets = job.keywordTargets || ['quote'];
+  var weightBothBonus = (job.weightBothBonus != null) ? Number(job.weightBothBonus) : 1;
+
+  // 基準タイムスタンプの決定
   var announceTimestamp = null;
-  if (announcePostId) {
+  if (announceBaseMode === 'custom' && job.announcePostUrl) {
+    var announcePostId = extractPostId(job.announcePostUrl);
     try {
       var tweetData = fetchTweetTimestamp(announcePostId, config);
       announceTimestamp = tweetData ? tweetData.created_at : null;
-      // JSTに変換して表示
       var announceJst = announceTimestamp
         ? new Date(new Date(announceTimestamp).getTime() + 9*60*60*1000).toISOString().replace('T',' ').slice(0,19) + ' JST'
         : null;
-      addLog(jobId, 'アナウンスポストID: ' + announcePostId);
-      addLog(jobId, 'アナウンスポスト時刻: ' + (announceJst || '取得失敗'));
+      addLog(jobId, '確率アップ基準ポストID: ' + announcePostId);
+      addLog(jobId, '確率アップ基準時刻: ' + (announceJst || '取得失敗'));
     } catch(e) {
-      addLog(jobId, 'アナウンスポスト時刻取得失敗（スキップ）: ' + e.message);
+      addLog(jobId, '基準ポスト時刻取得失敗（スキップ）: ' + e.message);
     }
   } else {
-    addLog(jobId, 'アナウンスポスト: 未設定（全引用が確率アップ対象）');
+    addLog(jobId, '確率アップ基準: 制限なし（全引用・リプライが対象）');
   }
 
   // 参加条件フラグ
   var requireLike          = !!job.requireLike;
   var requireRepostOrQuote = !!job.requireRepostOrQuote;
+  var requireRepost        = !!job.requireRepost;
+  var requireQuote         = !!job.requireQuote;
   // キーワード（未設定の場合はボーナスなし）
   var keywords = (job.keywords && job.keywords.length > 0)
-    ? job.keywords.filter(function(k) { return k && k.trim() !== ''; })
+    ? job.keywords.filter(function(k) {
+        var text = (k && k.text != null) ? k.text : k;
+        return text && String(text).trim() !== '';
+      })
     : [];
 
   addLog(jobId, '─── 参加条件設定 ───');
   addLog(jobId, '  いいね必須: ' + (requireLike ? 'ON' : 'OFF'));
   addLog(jobId, '  リポスト or 引用必須: ' + (requireRepostOrQuote ? 'ON' : 'OFF'));
-  addLog(jobId, '  キーワード: ' + (keywords.length > 0 ? keywords.join(', ') : 'なし'));
+  addLog(jobId, '  リポスト必須: ' + (requireRepost ? 'ON' : 'OFF'));
+  addLog(jobId, '  引用必須: ' + (requireQuote ? 'ON' : 'OFF'));
+  addLog(jobId, '  両方ボーナス: ' + weightBothBonus + '票');
+  if (keywords.length > 0) {
+    addLog(jobId, '  キーワード対象: ' + keywordTargets.join(', '));
+    addLog(jobId, '  キーワード/票: ' + keywords.map(function(kw) { return (kw.text || kw) + '(' + (kw.weight || 1) + '票)'; }).join(', '));
+  } else {
+    addLog(jobId, '  キーワード: なし');
+  }
 
   // ① いいねユーザー取得
   var likers = {};
@@ -216,27 +263,44 @@ function executeJob(jobId) {
   retweeters.forEach(function(u) { reposters[u.id] = u; });
   addLog(jobId, '  取得件数: ' + Object.keys(reposters).length + '人');
 
-  // ③ 引用ユーザー取得（アナウンスポスト以降・最初の1件のみ有効）
-  var quoteMap = {};
+  // ③ 引用ユーザー取得（ユーザーごとに全件を時系列順で保持）
+  var quoteListMap = {}; // { userId: [post1, post2, ...] }
   addLog(jobId, '─── 引用ユーザー取得中... ───');
   var quoteUsers = fetchQuoteTweetUsers(postId, config, announceTimestamp);
   var quoteAllCount = 0;
   quoteUsers.forEach(function(u) {
     quoteAllCount++;
-    if (!quoteMap[u.id] || new Date(u.created_at) < new Date(quoteMap[u.id].created_at)) {
-      quoteMap[u.id] = u;
-    }
+    if (!quoteListMap[u.id]) quoteListMap[u.id] = [];
+    quoteListMap[u.id].push(u);
+  });
+  Object.keys(quoteListMap).forEach(function(id) {
+    quoteListMap[id].sort(function(a, b) { return new Date(a.created_at) - new Date(b.created_at); });
   });
   addLog(jobId, '  取得件数（フィルタ前）: ' + quoteAllCount + '件');
-  addLog(jobId, '  有効件数（重複排除後）: ' + Object.keys(quoteMap).length + '人');
+  addLog(jobId, '  有効件数（重複排除後）: ' + Object.keys(quoteListMap).length + '人');
 
-  // ④ 全ユーザーIDを集約
+  // ④ リプライユーザー取得（キーワード対象に reply が含まれる場合のみ・全件時系列順）
+  var replyListMap = {}; // { userId: [post1, post2, ...] }
+  if (keywords.length > 0 && keywordTargets.indexOf('reply') !== -1) {
+    addLog(jobId, '─── リプライユーザー取得中... ───');
+    var replyUsers = fetchReplyUsers(postId, config, announceTimestamp);
+    replyUsers.forEach(function(u) {
+      if (!replyListMap[u.id]) replyListMap[u.id] = [];
+      replyListMap[u.id].push(u);
+    });
+    Object.keys(replyListMap).forEach(function(id) {
+      replyListMap[id].sort(function(a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+    });
+    addLog(jobId, '  有効件数（重複排除後）: ' + Object.keys(replyListMap).length + '人');
+  }
+
+  // ⑤ 全ユーザーIDを集約
   var allUserIds = new Set();
   if (requireLike) {
     Object.keys(likers).forEach(function(id) { allUserIds.add(id); });
   } else {
     Object.keys(reposters).forEach(function(id) { allUserIds.add(id); });
-    Object.keys(quoteMap).forEach(function(id) { allUserIds.add(id); });
+    Object.keys(quoteListMap).forEach(function(id) { allUserIds.add(id); });
   }
   addLog(jobId, '─── ユーザー集約 ───');
   addLog(jobId, '  ユニークユーザー数: ' + allUserIds.size + '人');
@@ -249,17 +313,19 @@ function executeJob(jobId) {
     return;
   }
 
-  // ⑤ 票数・重み計算
+  // ⑥ 票数・重み計算
   var entryMap = {};
   var skippedCount = 0;
   allUserIds.forEach(function(id) {
     var hasLike   = !!likers[id];
     var hasRepost = !!reposters[id];
-    var hasQuote  = !!quoteMap[id];
+    var hasQuote  = !!quoteListMap[id];
 
     // 必須条件チェック
     if (requireLike && !hasLike) { skippedCount++; return; }
     if (requireRepostOrQuote && !hasRepost && !hasQuote) { skippedCount++; return; }
+    if (requireRepost && !hasRepost) { skippedCount++; return; }
+    if (requireQuote && !hasQuote) { skippedCount++; return; }
 
     var tickets = 0;
     var detail = [];
@@ -268,27 +334,49 @@ function executeJob(jobId) {
     tickets += 1;
     detail.push('基本1票');
 
-    // 確率アップ①：リポスト＋引用の両方
-    if (hasRepost && hasQuote) {
-      tickets += 1;
-      detail.push('両方+1票');
+    // 確率アップ①：リポスト＋引用の両方ボーナス
+    if (hasRepost && hasQuote && weightBothBonus > 0) {
+      tickets += weightBothBonus;
+      detail.push('両方+' + weightBothBonus + '票');
     }
 
-    // 確率アップ②：引用テキストにキーワードが含まれる場合
-    if (keywords.length > 0 && hasQuote && quoteMap[id].text) {
-      var matched = [];
-      keywords.forEach(function(kw) {
-        if (kw && quoteMap[id].text.toLowerCase().indexOf(kw.toLowerCase()) !== -1) {
-          matched.push(kw);
-        }
+    // 確率アップ②：キーワードマッチ（時系列順に処理・各キーワードは最初のマッチのみ有効）
+    if (keywords.length > 0) {
+      var allPosts = [];
+      if (keywordTargets.indexOf('quote') !== -1 && quoteListMap[id]) {
+        allPosts = allPosts.concat(quoteListMap[id]);
+      }
+      if (keywordTargets.indexOf('reply') !== -1 && replyListMap[id]) {
+        allPosts = allPosts.concat(replyListMap[id]);
+      }
+      allPosts.sort(function(a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+
+      var matchedKwMap = {}; // kwText → weight（マッチ済みのみ記録）
+      allPosts.forEach(function(post) {
+        if (!post.text) return;
+        keywords.forEach(function(kw) {
+          var kwText   = kw.text   != null ? String(kw.text)        : String(kw);
+          var kwWeight = kw.weight != null ? Number(kw.weight) : 1;
+          if (!kwText || matchedKwMap[kwText] !== undefined) return; // マッチ済みはスキップ
+          if (post.text.toLowerCase().indexOf(kwText.toLowerCase()) !== -1) {
+            matchedKwMap[kwText] = kwWeight;
+          }
+        });
       });
-      if (matched.length > 0) {
-        tickets += matched.length;
-        detail.push('キーワードボーナス+' + matched.length + '票（' + matched.join(', ') + '）');
+
+      var totalKwBonus = 0;
+      var kwDetails = [];
+      Object.keys(matchedKwMap).forEach(function(kwText) {
+        totalKwBonus += matchedKwMap[kwText];
+        kwDetails.push(kwText + '(+' + matchedKwMap[kwText] + '票)');
+      });
+      if (totalKwBonus > 0) {
+        tickets += totalKwBonus;
+        detail.push('キーワードボーナス+' + totalKwBonus + '票（' + kwDetails.join(', ') + '）');
       }
     }
 
-    var u = likers[id] || reposters[id] || quoteMap[id];
+    var u = likers[id] || reposters[id] || (quoteListMap[id] && quoteListMap[id][0]);
     entryMap[id] = {
       id: id,
       username: u.username || id,
@@ -328,7 +416,7 @@ function executeJob(jobId) {
     return;
   }
 
-  // ⑥ 重み付き抽選（当選数×3倍を候補として選出）
+  // ⑦ 重み付き抽選（当選数×3倍を候補として選出）
   var bufferSize = Math.min(job.winnerCount * 3, eligible.length);
   addLog(jobId, '─── 抽選実行 ───');
   addLog(jobId, '  当選人数: ' + job.winnerCount + '名 / 候補バッファ: ' + bufferSize + '名');
@@ -826,6 +914,49 @@ function fetchQuoteTweetUsers(postId, config, announceTimestamp) {
 }
 
 // ============================================================
+// X API - リプライユーザー取得（search/recent・Bearer Token）
+// ============================================================
+function fetchReplyUsers(postId, config, announceTimestamp) {
+  var users = [];
+  var nextToken = null;
+  var maxPages = 20;
+  for (var i = 0; i < maxPages; i++) {
+    var params = {
+      query: 'in_reply_to_tweet_id:' + postId,
+      max_results: '100',
+      'tweet.fields': 'created_at,author_id,text',
+      'expansions': 'author_id',
+      'user.fields': 'username,name',
+    };
+    if (nextToken) params.next_token = nextToken;
+    var url = API_BASE + '/tweets/search/recent';
+    var res = bearerGet(url, params, config);
+
+    if (res.data && res.includes && res.includes.users) {
+      var userById = {};
+      res.includes.users.forEach(function(u) { userById[u.id] = u; });
+      res.data.forEach(function(tweet) {
+        if (announceTimestamp && new Date(tweet.created_at) <= new Date(announceTimestamp)) return;
+        var author = userById[tweet.author_id];
+        if (!author) return;
+        users.push({
+          id: author.id,
+          username: author.username,
+          name: author.name,
+          created_at: tweet.created_at,
+          text: tweet.text || '',
+        });
+      });
+    }
+
+    nextToken = res.meta && res.meta.next_token ? res.meta.next_token : null;
+    if (!nextToken) break;
+    Utilities.sleep(500);
+  }
+  return users;
+}
+
+// ============================================================
 // X API - ツイート投稿（OAuth 1.0a）
 // ============================================================
 function postTweet(payload, config) {
@@ -998,11 +1129,14 @@ function sendCompletionEmail(jobId) {
   var job = getJob(jobId);
   if (!job) return;
   try {
-    var email = Session.getActiveUser().getEmail();
-    var subject = '【X抽選ツール】抽選完了通知 - ' + job.postUrl;
+    // トリガー実行時はgetActiveUser()が空になるためgetEffectiveUser()を使う
+    var email = Session.getEffectiveUser().getEmail();
+    var subject = '【X抽選ツール】抽選完了通知 - ' + (job.title || job.postUrl);
     var driveLink = job.logFileId
       ? 'https://drive.google.com/file/d/' + job.logFileId + '/view'
       : '（ログファイルなし）';
+    var appUrl = ScriptApp.getService().getUrl();
+    var jobsListLink = appUrl ? appUrl + '?tab=jobs' : '（アプリURLを取得できませんでした）';
 
     // 票数分布サマリーを取得
     var ticketDist = {};
@@ -1016,6 +1150,7 @@ function sendCompletionEmail(jobId) {
       '抽選が完了しました。',
       '',
       '━━━ ジョブ情報 ━━━',
+      'タイトル: ' + (job.title || '（未設定）'),
       'ポストURL: ' + job.postUrl,
       '抽選日時: ' + new Date(job.scheduleAt).toLocaleString('ja-JP'),
       '当選人数: ' + job.winnerCount + '名',
@@ -1024,7 +1159,8 @@ function sendCompletionEmail(jobId) {
       candidateSummary,
       '',
       '━━━ 次のステップ ━━━',
-      'フォロー確認モーダルを開いて当選者を確定してください。',
+      'ジョブ一覧を開いて、フォロー確認モーダルから当選者を確定してください。',
+      jobsListLink,
       '',
       '━━━ ログファイル ━━━',
       driveLink,
@@ -1032,6 +1168,7 @@ function sendCompletionEmail(jobId) {
 
     MailApp.sendEmail(email, subject, body);
   } catch(e) {
-    // メール送信失敗は無視
+    addLog(jobId, 'メール通知エラー: ' + e.message);
+    flushLogToProps(jobId);
   }
 }
